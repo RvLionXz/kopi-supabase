@@ -1,56 +1,95 @@
-# Welcome to your Expo app 👋
+# Katalog Kopi Aceh — Expo + Supabase
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplikasi React Native berbasis Expo yang berjalan di HP (Expo Go) maupun browser. Data kopi disimpan di Supabase dan dikelola lewat operasi CRUD. Cocok sebagai latihan integrasi client Expo dengan database PostgreSQL + RLS.
 
-## Get started
+## Fitur
 
-1. Install dependencies
+- Daftar kopi (GET)
+- Tambah data kopi (INSERT)
+- Ubah data kopi (UPDATE)
+- Hapus data kopi (DELETE) dengan konfirmasi
+- Validasi input harga
+- Pull-to-refresh
+- Tampil di HP dan browser
 
-   ```bash
-   npm install
-   ```
+## Struktur File Penting
 
-2. Start the app
+| File | Keterangan |
+|---|---|
+| `src/app/index.tsx` | Layar utama CRUD |
+| `src/app/_layout.tsx` | Navigasi aplikasi |
+| `src/lib/supabase.ts` | Klien Supabase |
+| `.env.local` | Kredensial lokal (tidak di-commit) |
+| `vercel.json` | Konfigurasi deploy Vercel |
+| `netlify.toml` | Konfigurasi deploy Netlify |
+| `public/_redirects` | Redirect SPA untuk Netlify |
 
-   ```bash
-   npx expo start
-   ```
+## Menjalankan Secara Lokal
 
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+Prasyarat: Node LTS dan npm.
 
 ```bash
-npm run reset-project
+npm install
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Buat `.env.local` dari `.env.example`, lalu isi:
 
-### Other setup steps
+```
+EXPO_PUBLIC_SUPABASE_URL=...
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+Jalankan aplikasi:
 
-## Learn more
+```bash
+npx expo start        # scan QR di Expo Go
+npm run web           # jalankan di browser
+```
 
-To learn more about developing your project with Expo, look at the following resources:
+Build produksi web:
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```bash
+npx expo export -p web
+npx expo serve dist
+```
 
-## Join the community
+## Skema Database
 
-Join our community of developers creating universal apps.
+Tabel `public.kopi`:
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+| Kolom | Tipe | Keterangan |
+|---|---|---|
+| `id` | `bigint` | identity, primary key |
+| `nama` | `text` | nama kopi |
+| `asal_daerah` | `text` | daerah asal |
+| `harga` | `integer` | harga |
+| `created_at` | `timestamptz` | default `now()` |
+
+RLS aktif. Policy latihan memberikan akses anon untuk `select`, `insert`, `update`, dan `delete`.
+
+## Deploy
+
+**Vercel**
+
+- Framework Preset: Other
+- Build Command: `npx expo export -p web`
+- Output Directory: `dist`
+- Environment Variables: sama seperti `.env.local`
+
+**Netlify**
+
+- Build Command: `npx expo export -p web`
+- Publish Directory: `dist`
+- Redirect SPA memakai `public/_redirects`
+
+Catatan: `app.json` harus memakai `web.output` bernilai `"single"` agar rute tidak 404.
+
+## Keamanan
+
+- Jangan commit `.env.local`.
+- Publishable key aman dipakai di client.
+- Service role / secret key jangan pernah ditaruh di client atau di-commit.
+
+## Catatan Praktikum
+
+Policy RLS yang terbuka pada tabel ini hanya untuk latihan. Jangan dipakai di produksi.
